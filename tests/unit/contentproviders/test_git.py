@@ -55,6 +55,20 @@ def test_submodule_clone(repo_with_submodule):
         assert submod_sha1[:7] == expected_sha1_submod[:7]
 
 
+def test_invalid_submodule_config(repo_with_invalid_submodule):
+    """Test git clone containing an invalid git submodule."""
+    upstream, _ = repo_with_invalid_submodule
+
+    with TemporaryDirectory() as clone_dir:
+        spec = {"repo": upstream}
+        git_content = Git()
+
+        with pytest.raises(ValueError) as exc_info:
+            for _ in git_content.fetch(spec, clone_dir):
+                pass
+        assert exc_info.value.args[0] == "Git protocol file not allowed"
+
+
 def test_bad_ref(repo_with_content):
     """
     Test trying to checkout a ref that doesn't exist

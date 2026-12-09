@@ -40,6 +40,9 @@ RUN pip install --no-cache-dir --ignore-installed --no-deps /tmp/wheelhouse/*.wh
 COPY ./docker/git-credential-env /usr/local/bin/git-credential-env
 RUN git config --system credential.helper env
 
+# only allow remote git URLs by default
+ENV GIT_ALLOW_PROTOCOL=http:https
+
 # add entrypoint
 COPY ./docker/entrypoint /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint

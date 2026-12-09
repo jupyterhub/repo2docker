@@ -1,4 +1,9 @@
+import re
 import subprocess
+from configparser import ConfigParser
+from os import getenv
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from ..utils import R2dState, check_ref, execute_cmd
 from .base import ContentProvider, ContentProviderException
@@ -62,6 +67,8 @@ class Git(ContentProvider):
                 ["git", "reset", "--hard", hash], cwd=output_dir, capture=yield_output
             )
 
+        self.validate_gitmodules(output_dir)
+
         # ensure that git submodules are initialised and updated
         yield from execute_cmd(
             ["git", "submodule", "update", "--init", "--recursive"],
@@ -79,3 +86,35 @@ class Git(ContentProvider):
         Uses the first seven characters of the git commit ID of the repository.
         """
         return self._sha1[:7]
+
+    def validate_gitmodules(self, repo_dir: str | Path) -> None:
+        """Check the content of a gitmodules file"""
+
+        gitmodules = Path(repo_dir) / ".gitmodules"
+
+        if not gitmodules.exists():
+            return
+        if gitmodules.is_symlink():
+            raise ValueError(".gitmodules must not be a symlink")
+
+        # ConfigParser should error on duplicates
+        cfg = ConfigParser(strict=True)
+        cfg.read(gitmodules)
+
+        for section in cfg:
+            if section == "DEFAULT":
+                continue
+            if not re.match(r"submodule\s+", section):
+                raise ValueError(f"Unexpected gitmodules section: {section}")
+
+            # Should we validate path too, or rely on Git to validate it?
+            # local_path = Path(cfg[section]["path"])
+
+            url = cfg[section]["url"]
+            # https://git-scm.com/docs/git.html#Documentation/git.txt-GITALLOWPROTOCOL
+            git_allowed_protocols = getenv("GIT_ALLOW_PROTOCOL", "http:https").split(
+                ":"
+            )
+            urlparts = urlsplit(url)
+            if urlparts.scheme not in git_allowed_protocols:
+                raise ValueError(f"Git protocol {urlparts.scheme} not allowed")
