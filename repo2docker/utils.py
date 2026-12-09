@@ -7,6 +7,7 @@ import warnings
 from contextlib import contextmanager
 from enum import Enum
 from functools import partial
+from pathlib import Path
 from shutil import copy2, copystat
 
 import charset_normalizer
@@ -549,3 +550,23 @@ def get_free_port():
     port = s.getsockname()[1]
     s.close()
     return port
+
+
+def validate_symlinks(parent_dir: str | Path) -> None:
+    """Look for symlinks in checkout, check their target"""
+
+    parent_resolved = Path(parent_dir).resolve(strict=True)
+
+    # pathlib.Path.walk requires Python 3.12
+    for dirpath, dirnames, filenames in os.walk(parent_resolved, followlinks=False):
+        for entry in dirnames + filenames:
+            full_path = Path(dirpath) / entry
+            if not full_path.is_symlink():
+                continue
+
+            target = full_path.readlink()
+            target_resolved = full_path.resolve(strict=False)
+            if not target_resolved.is_relative_to(parent_resolved):
+                raise ValueError(
+                    f"Illegal symlink: {full_path} -> {target} resolves to {target_resolved}"
+                )

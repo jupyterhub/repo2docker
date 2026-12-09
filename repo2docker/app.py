@@ -37,7 +37,14 @@ from .buildpacks import (
     RBuildPack,
 )
 from .engine import BuildError, ContainerEngineException, ImageLoadError
-from .utils import ByteSpecification, R2dState, chdir, get_free_port, get_platform
+from .utils import (
+    ByteSpecification,
+    R2dState,
+    chdir,
+    get_free_port,
+    get_platform,
+    validate_symlinks,
+)
 
 
 class Repo2Docker(Application):
@@ -517,6 +524,8 @@ class Repo2Docker(Application):
             spec, checkout_path, yield_output=self.json_logs
         ):
             self.log.info(log_line, extra=dict(phase=R2dState.FETCHING))
+
+        validate_symlinks(checkout_path)
 
         if not self.output_image_spec:
             image_spec = "r2d" + self.repo

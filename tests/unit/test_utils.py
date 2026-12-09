@@ -176,3 +176,25 @@ def test_local_pip_requirement(req, is_local):
 def test_get_platform(monkeypatch, machine_name, expected):
     monkeypatch.setattr(platform, "machine", lambda: machine_name)
     assert utils.get_platform() == expected
+
+
+@pytest.mark.parametrize(
+    "target,allowed",
+    [
+        ("etc/something", True),
+        ("../bar", True),
+        ("../../bar", True),
+        ("../../../bar", False),
+        ("/foo", False),
+    ],
+)
+def test_validate_symlinks(tmp_path, target, allowed):
+    dest_dir = tmp_path / "a" / "b"
+    dest_dir.mkdir(parents=True)
+    os.symlink(target, dest_dir / "test-symlink")
+    if allowed:
+        utils.validate_symlinks(tmp_path)
+    else:
+        with pytest.raises(ValueError) as exc_info:
+            utils.validate_symlinks(dest_dir)
+        assert exc_info.value.args[0].startswith("Illegal symlink: ")
