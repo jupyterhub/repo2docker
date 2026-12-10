@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.12.01
+## 2026.12.0
 
 ```{important}
 This release includes a security fix [GHSA-7hg6-c637-68fc].
@@ -10,7 +10,7 @@ BinderHub administrators should update their deployments to use the image
 
 [GHSA-7hg6-c637-68fc]: https://github.com/jupyterhub/repo2docker/security/advisories/GHSA-7hg6-c637-68fc
 
-([full changelog](https://github.com/jupyterhub/repo2docker/compare/2026.04.0...2026.12.01))
+([full changelog](https://github.com/jupyterhub/repo2docker/compare/2026.04.0...2026.12.0))
 
 ### Bugs fixed
 
