@@ -47,6 +47,60 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 
 @dylex ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Adylex+updated%3A2026-04-22..2026-12-10&type=Issues)) | @jjerphan ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ajjerphan+updated%3A2026-04-22..2026-12-10&type=Issues)) | @JohanMabille ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3AJohanMabille+updated%3A2026-04-22..2026-12-10&type=Issues)) | @kreuzert ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Akreuzert+updated%3A2026-04-22..2026-12-10&type=Issues)) | @manics ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Amanics+updated%3A2026-04-22..2026-12-10&type=Issues)) | @minrk ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Aminrk+updated%3A2026-04-22..2026-12-10&type=Issues)) | @rgaiacs ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Argaiacs+updated%3A2026-04-22..2026-12-10&type=Issues)) | @Rohit-Singh-01 ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3ARohit-Singh-01+updated%3A2026-04-22..2026-12-10&type=Issues)) | @shaneknapp ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ashaneknapp+updated%3A2026-04-22..2026-12-10&type=Issues)) | @sunu ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Asunu+updated%3A2026-04-22..2026-12-10&type=Issues)) | @SylvainCorlay ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3ASylvainCorlay+updated%3A2026-04-22..2026-12-10&type=Issues)) | @wildintellect ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Awildintellect+updated%3A2026-04-22..2026-12-10&type=Issues)) | @yuvipanda ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ayuvipanda+updated%3A2026-04-22..2026-12-10&type=Issues))
 
+## 2026.04.0
+
+([full changelog](https://github.com/jupyterhub/repo2docker/compare/2025.12.0...2026.04.0))
+
+### API and Breaking Changes
+
+- Bump base image to Ubuntu 24.04 LTS [#1417](https://github.com/jupyterhub/repo2docker/pull/1417) ([@yuvipanda](https://github.com/yuvipanda), [@manics](https://github.com/manics), [@minrk](https://github.com/minrk), [@rgaiacs](https://github.com/rgaiacs), [@weiji14](https://github.com/weiji14))
+
+### New features added
+
+- Allow disabling default buildpack [#1511](https://github.com/jupyterhub/repo2docker/pull/1511) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+
+### Enhancements made
+
+- Add support to both .yml and .yaml [#1501](https://github.com/jupyterhub/repo2docker/pull/1501) ([@rgaiacs](https://github.com/rgaiacs), [@minrk](https://github.com/minrk))
+
+### Bugs fixed
+
+- R: use `remotes::local_install` instead of deprecated `devtools::install_local` [#1530](https://github.com/jupyterhub/repo2docker/pull/1530) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+- fix figshare url regex [#1529](https://github.com/jupyterhub/repo2docker/pull/1529) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+- R: update shiny-proxy to 1.4 [#1528](https://github.com/jupyterhub/repo2docker/pull/1528) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+- trade chardet for charset-normalizer [#1510](https://github.com/jupyterhub/repo2docker/pull/1510) ([@minrk](https://github.com/minrk))
+- Fix typo in pyproject.toml file name [#1499](https://github.com/jupyterhub/repo2docker/pull/1499) ([@rgaiacs](https://github.com/rgaiacs))
+
+### Maintenance and upkeep improvements
+
+- try to fix dependabot for Dockerfile [#1527](https://github.com/jupyterhub/repo2docker/pull/1527) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+- freeze requirements in Dockerfile [#1512](https://github.com/jupyterhub/repo2docker/pull/1512) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+
+### Documentation improvements
+
+- Clarify where/how repo2docker locates config files [#1509](https://github.com/jupyterhub/repo2docker/pull/1509) ([@chuckwondo](https://github.com/chuckwondo), [@mfisher87](https://github.com/mfisher87), [@rgaiacs](https://github.com/rgaiacs))
+- Update the changelog to reflect breaking change [#1496](https://github.com/jupyterhub/repo2docker/pull/1496) ([@GeorgianaElena](https://github.com/GeorgianaElena))
+- Update the changelog with a new version [#1495](https://github.com/jupyterhub/repo2docker/pull/1495) ([@GeorgianaElena](https://github.com/GeorgianaElena), [@minrk](https://github.com/minrk))
+- Make Podman support more prominent in the documentation [#1471](https://github.com/jupyterhub/repo2docker/pull/1471) ([@rgaiacs](https://github.com/rgaiacs), [@dylex](https://github.com/dylex), [@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
+
+### Continuous integration improvements
+
+- Bump docker/setup-buildx-action from 3 to 4 [#1517](https://github.com/jupyterhub/repo2docker/pull/1517) ([@consideRatio](https://github.com/consideRatio))
+- Bump docker/setup-qemu-action from 3 to 4 [#1516](https://github.com/jupyterhub/repo2docker/pull/1516) ([@manics](https://github.com/manics))
+- Bump docker/build-push-action from 6 to 7 [#1515](https://github.com/jupyterhub/repo2docker/pull/1515) ([@consideRatio](https://github.com/consideRatio))
+- Bump codecov/codecov-action from 5 to 6 [#1514](https://github.com/jupyterhub/repo2docker/pull/1514) ([@consideRatio](https://github.com/consideRatio))
+- Bump actions/upload-artifact from 6 to 7 [#1506](https://github.com/jupyterhub/repo2docker/pull/1506) ([@manics](https://github.com/manics))
+- Bump actions/upload-artifact from 5 to 6 [#1497](https://github.com/jupyterhub/repo2docker/pull/1497) ([@manics](https://github.com/manics))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterhub/repo2docker/graphs/contributors?from=2025-12-10&to=2026-04-22&type=c))
+
+@billbrod ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Abillbrod+updated%3A2025-12-10..2026-04-22&type=Issues)) | @bollwyvl ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Abollwyvl+updated%3A2025-12-10..2026-04-22&type=Issues)) | @chuckwondo ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Achuckwondo+updated%3A2025-12-10..2026-04-22&type=Issues)) | @consideRatio ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3AconsideRatio+updated%3A2025-12-10..2026-04-22&type=Issues)) | @dylex ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Adylex+updated%3A2025-12-10..2026-04-22&type=Issues)) | @GeorgianaElena ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3AGeorgianaElena+updated%3A2025-12-10..2026-04-22&type=Issues)) | @manics ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Amanics+updated%3A2025-12-10..2026-04-22&type=Issues)) | @mfisher87 ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Amfisher87+updated%3A2025-12-10..2026-04-22&type=Issues)) | @minrk ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Aminrk+updated%3A2025-12-10..2026-04-22&type=Issues)) | @rgaiacs ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Argaiacs+updated%3A2025-12-10..2026-04-22&type=Issues)) | @shaneknapp ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ashaneknapp+updated%3A2025-12-10..2026-04-22&type=Issues)) | @weiji14 ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Aweiji14+updated%3A2025-12-10..2026-04-22&type=Issues)) | @yuvipanda ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ayuvipanda+updated%3A2025-12-10..2026-04-22&type=Issues))
+
 ## 2025.12.0
 
 ([full changelog](https://github.com/jupyterhub/repo2docker/compare/6cf91e45d5b03f79e365cd82eda09d1178d03327...b796c5a6189f70cabc3c7be1d206b752c515fa2b))
