@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026.12.01
+
+([full changelog](https://github.com/jupyterhub/repo2docker/compare/2026.04.0...2026.12.01))
+
+### Bugs fixed
+
+- Listen on all ipv4 and ipv6 interfaces [#1581](https://github.com/jupyterhub/repo2docker/pull/1581) ([@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
+- RStudio 2026.09.0-174 [#1571](https://github.com/jupyterhub/repo2docker/pull/1571) ([@manics](https://github.com/manics), [@rgaiacs](https://github.com/rgaiacs))
+- Use "docker push" instead of "docker build --push" [#1539](https://github.com/jupyterhub/repo2docker/pull/1539) ([@rgaiacs](https://github.com/rgaiacs), [@dylex](https://github.com/dylex), [@minrk](https://github.com/minrk))
+- Fix content provider for Zenodo [#1504](https://github.com/jupyterhub/repo2docker/pull/1504) ([@rgaiacs](https://github.com/rgaiacs), [@kreuzert](https://github.com/kreuzert), [@manics](https://github.com/manics), [@yuvipanda](https://github.com/yuvipanda))
+
+### Maintenance and upkeep improvements
+
+- Fix freeze.py script, and refreeze [#1587](https://github.com/jupyterhub/repo2docker/pull/1587) ([@manics](https://github.com/manics))
+- docs: fix spelling mistake in export_environment howto [#1584](https://github.com/jupyterhub/repo2docker/pull/1584) ([@Rohit-Singh-01](https://github.com/Rohit-Singh-01), [@rgaiacs](https://github.com/rgaiacs))
+- refreezing the conda python environments mostly to update compromised certificates [#1580](https://github.com/jupyterhub/repo2docker/pull/1580) ([@shaneknapp](https://github.com/shaneknapp), [@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
+- Remove old pr and issue template [#1573](https://github.com/jupyterhub/repo2docker/pull/1573) ([@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
+- rsession_proxy_version 2.5.1 [#1572](https://github.com/jupyterhub/repo2docker/pull/1572) ([@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
+- add support for R 4.6 [#1567](https://github.com/jupyterhub/repo2docker/pull/1567) ([@sunu](https://github.com/sunu), [@manics](https://github.com/manics), [@rgaiacs](https://github.com/rgaiacs), [@wildintellect](https://github.com/wildintellect))
+- Improve activate-conda.sh to not kill shell [#1564](https://github.com/jupyterhub/repo2docker/pull/1564) ([@rgaiacs](https://github.com/rgaiacs), [@jjerphan](https://github.com/jjerphan), [@minrk](https://github.com/minrk))
+- Fix problem with built-in terminal in RStudio [#1563](https://github.com/jupyterhub/repo2docker/pull/1563) ([@rgaiacs](https://github.com/rgaiacs), [@minrk](https://github.com/minrk))
+- Update default R tools [#1557](https://github.com/jupyterhub/repo2docker/pull/1557) ([@rgaiacs](https://github.com/rgaiacs), [@manics](https://github.com/manics))
+- Use mamba 2.8.1 [#1548](https://github.com/jupyterhub/repo2docker/pull/1548) ([@JohanMabille](https://github.com/JohanMabille), [@minrk](https://github.com/minrk))
+- Use mamba 2.7.0 [#1547](https://github.com/jupyterhub/repo2docker/pull/1547) ([@jjerphan](https://github.com/jjerphan), [@minrk](https://github.com/minrk))
+
+- roll back to mamba 2.5.0 [#1543](https://github.com/jupyterhub/repo2docker/pull/1543) ([@minrk](https://github.com/minrk))
+- Update to mamba 2.6.1 [#1542](https://github.com/jupyterhub/repo2docker/pull/1542) ([@SylvainCorlay](https://github.com/SylvainCorlay), [@manics](https://github.com/manics))
+- mamba 2.6, conda 26.3.2 [#1535](https://github.com/jupyterhub/repo2docker/pull/1535) ([@minrk](https://github.com/minrk))
+- try excluding docs and dev dependencies from docker dependabot config [#1534](https://github.com/jupyterhub/repo2docker/pull/1534) ([@minrk](https://github.com/minrk))
+- missing newline in dataverse log [#1526](https://github.com/jupyterhub/repo2docker/pull/1526) ([@minrk](https://github.com/minrk), [@manics](https://github.com/manics))
+
+### Continuous integration improvements
+
+- Bump actions/setup-python from 6 to 7 in the actions group [#1558](https://github.com/jupyterhub/repo2docker/pull/1558) ([@manics](https://github.com/manics))
+- Fix hydroshare test due to update in record by author [#1555](https://github.com/jupyterhub/repo2docker/pull/1555) ([@rgaiacs](https://github.com/rgaiacs))
+- Fix dataverse test due to update in record by author [#1553](https://github.com/jupyterhub/repo2docker/pull/1553) ([@rgaiacs](https://github.com/rgaiacs))
+- Bump the actions group with 2 updates [#1550](https://github.com/jupyterhub/repo2docker/pull/1550) ([@rgaiacs](https://github.com/rgaiacs))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterhub/repo2docker/graphs/contributors?from=2026-04-22&to=2026-12-10&type=c))
+
+@dylex ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Adylex+updated%3A2026-04-22..2026-12-10&type=Issues)) | @jjerphan ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ajjerphan+updated%3A2026-04-22..2026-12-10&type=Issues)) | @JohanMabille ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3AJohanMabille+updated%3A2026-04-22..2026-12-10&type=Issues)) | @kreuzert ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Akreuzert+updated%3A2026-04-22..2026-12-10&type=Issues)) | @manics ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Amanics+updated%3A2026-04-22..2026-12-10&type=Issues)) | @minrk ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Aminrk+updated%3A2026-04-22..2026-12-10&type=Issues)) | @rgaiacs ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Argaiacs+updated%3A2026-04-22..2026-12-10&type=Issues)) | @Rohit-Singh-01 ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3ARohit-Singh-01+updated%3A2026-04-22..2026-12-10&type=Issues)) | @shaneknapp ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ashaneknapp+updated%3A2026-04-22..2026-12-10&type=Issues)) | @sunu ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Asunu+updated%3A2026-04-22..2026-12-10&type=Issues)) | @SylvainCorlay ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3ASylvainCorlay+updated%3A2026-04-22..2026-12-10&type=Issues)) | @wildintellect ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Awildintellect+updated%3A2026-04-22..2026-12-10&type=Issues)) | @yuvipanda ([activity](https://github.com/search?q=repo%3Ajupyterhub%2Frepo2docker+involves%3Ayuvipanda+updated%3A2026-04-22..2026-12-10&type=Issues))
+
 ## 2025.12.0
 
 ([full changelog](https://github.com/jupyterhub/repo2docker/compare/6cf91e45d5b03f79e365cd82eda09d1178d03327...b796c5a6189f70cabc3c7be1d206b752c515fa2b))
