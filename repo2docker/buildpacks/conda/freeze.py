@@ -17,7 +17,10 @@ from subprocess import check_call
 
 from ruamel.yaml import YAML
 
-from .supported_python_version import SUPPORTED_PYTHON_VERSION
+if __package__:
+    from .supported_python_version import SUPPORTED_PYTHON_VERSION
+else:
+    from supported_python_version import SUPPORTED_PYTHON_VERSION
 
 UTC = timezone.utc
 HERE = pathlib.Path(os.path.dirname(os.path.abspath(__file__)))
