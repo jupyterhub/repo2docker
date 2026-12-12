@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ubuntu_version: ["24.04"]
+        ubuntu_version: ["26.04"]
         python_version: ["3.14"]
         container_cli:
           - docker
@@ -80,7 +80,7 @@ jobs:
             repo_type: venv
           # Run all tests for both Docker and Podman is expensive.
           # We only run the "smoke" test for Podman.
-          - ubuntu_version: "24.04"
+          - ubuntu_version: "26.04"
             python_version: "3.14"
             container_cli: podman
             repo_type: base
@@ -90,11 +90,11 @@ jobs:
           #   python_version: "3.13"
           #   container_cli: podman
           #   repo_type: conda
-          - ubuntu_version: "24.04"
+          - ubuntu_version: "26.04"
             python_version: "3.14"
             container_cli: podman
             repo_type: dockerfile
-          - ubuntu_version: "24.04"
+          - ubuntu_version: "26.04"
             python_version: "3.14"
             container_cli: podman
             repo_type: unit
