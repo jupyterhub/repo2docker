@@ -52,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         ubuntu_version: ["24.04"]
-        python_version: ["3.13"]
+        python_version: ["3.14"]
         container_cli:
           - docker
         repo_type:
@@ -81,7 +81,7 @@ jobs:
           # Run all tests for both Docker and Podman is expensive.
           # We only run the "smoke" test for Podman.
           - ubuntu_version: "24.04"
-            python_version: "3.13"
+            python_version: "3.14"
             container_cli: podman
             repo_type: base
           # We are observing "no space left on device" on GitHub Actions,
@@ -91,11 +91,11 @@ jobs:
           #   container_cli: podman
           #   repo_type: conda
           - ubuntu_version: "24.04"
-            python_version: "3.13"
+            python_version: "3.14"
             container_cli: podman
             repo_type: dockerfile
           - ubuntu_version: "24.04"
-            python_version: "3.13"
+            python_version: "3.14"
             container_cli: podman
             repo_type: unit
 
