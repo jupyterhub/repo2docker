@@ -156,20 +156,23 @@ def test_fetch_directory_rejects_escaping_member(tmpdir):
     dir_id = "b" * 40
     buf = io.BytesIO()
     tarf = tarfile.open(fileobj=buf, mode="w")
+
+    info = tarfile.TarInfo(name=f"{dir_id}/valid.txt")
+    info.size = 6
+    tarf.addfile(info, io.BytesIO(b"hello\n"))
+
     payload = b"escaped\n"
     info = tarfile.TarInfo(name="../escape-swhid-test.txt")
     info.size = len(payload)
     tarf.addfile(info, io.BytesIO(payload))
+
     tarf.close()
+
     provider = mocked_provider(tmpdir, dir_id, buf.getvalue())
     swhid = "swh:1:dir:" + dir_id
     escape_path = join(os.path.dirname(str(tmpdir)), "escape-swhid-test.txt")
-    assert not os.path.exists(escape_path)
-    if hasattr(tarfile, "data_filter"):
-        with pytest.raises(tarfile.TarError):
-            for log in provider.fetch(provider.detect(swhid), tmpdir):
-                print(log)
-    else:
+    with pytest.raises(tarfile.OutsideDestinationError) as exc_info:
         for log in provider.fetch(provider.detect(swhid), tmpdir):
             print(log)
+    assert "../escape-swhid-test.txt" in exc_info.value.args[0]
     assert not os.path.exists(escape_path)
