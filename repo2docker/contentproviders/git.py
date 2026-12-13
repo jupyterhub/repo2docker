@@ -1,7 +1,7 @@
+import os
 import re
 import subprocess
 from configparser import ConfigParser
-from os import getenv
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -70,10 +70,13 @@ class Git(ContentProvider):
         self.validate_gitmodules(output_dir)
 
         # ensure that git submodules are initialised and updated
+        submodule_env = os.environ.copy()
+        submodule_env.setdefault("GIT_ALLOW_PROTOCOL", "http:https")
         yield from execute_cmd(
             ["git", "submodule", "update", "--init", "--recursive"],
             cwd=output_dir,
             capture=yield_output,
+            env=submodule_env,
         )
 
         cmd = ["git", "rev-parse", "HEAD"]
@@ -92,10 +95,10 @@ class Git(ContentProvider):
 
         gitmodules = Path(repo_dir) / ".gitmodules"
 
-        if not gitmodules.exists():
-            return
         if gitmodules.is_symlink():
             raise ValueError(".gitmodules must not be a symlink")
+        if not gitmodules.exists():
+            return
 
         # ConfigParser should error on duplicates
         cfg = ConfigParser(strict=True)
@@ -112,7 +115,7 @@ class Git(ContentProvider):
 
             url = cfg[section]["url"]
             # https://git-scm.com/docs/git.html#Documentation/git.txt-GITALLOWPROTOCOL
-            git_allowed_protocols = getenv("GIT_ALLOW_PROTOCOL", "http:https").split(
+            git_allowed_protocols = os.getenv("GIT_ALLOW_PROTOCOL", "http:https").split(
                 ":"
             )
             urlparts = urlsplit(url)
