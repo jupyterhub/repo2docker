@@ -5,6 +5,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from requests import Session
 
 from .. import __version__
+from ..utils import safe_join
 from .base import ContentProvider
 
 
@@ -116,11 +117,12 @@ class CKAN(ContentProvider):
             if fname == "":
                 fname = resource["id"]
 
+            dst_fname = safe_join(output_dir, fname)
+
             yield f"Requesting {file_url}\n"
             resp = self._request(file_url, stream=True)
             resp.raise_for_status()
 
-            dst_fname = path.join(output_dir, fname)
             with open(dst_fname, "wb") as dst:
                 yield f"Fetching {fname}\n"
                 for chunk in resp.iter_content(chunk_size=None):

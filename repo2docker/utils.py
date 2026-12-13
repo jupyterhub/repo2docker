@@ -9,6 +9,7 @@ from enum import Enum
 from functools import partial
 from pathlib import Path
 from shutil import copy2, copystat
+from zipfile import ZipFile
 
 import charset_normalizer
 from traitlets import Integer, TraitError
@@ -570,3 +571,31 @@ def validate_symlinks(parent_dir: str | Path) -> None:
                 raise ValueError(
                     f"Illegal symlink: {full_path} -> {target} resolves to {target_resolved}"
                 )
+
+
+def safe_join(base_dir: str | Path, *paths: str) -> Path:
+    """Join paths to base_dir, verify that all paths are relative and not ".."
+
+    Raises ValueError if a path is invalid.
+    """
+    base_resolved = Path(base_dir).resolve(strict=False)
+    for p in paths:
+        if "\x00" in p:
+            raise ValueError(f"Illegal null byte in path: {p}")
+        path = Path(p)
+        if path.is_absolute():
+            raise ValueError(f"Absolute path not allowed: {p}")
+        if ".." in path.parts:
+            raise ValueError(f"Path traversal not allowed: {p}")
+
+    target = base_resolved.joinpath(*paths).resolve(strict=False)
+    if not target.is_relative_to(base_resolved):
+        raise ValueError(f"Path {target} is not under {base_resolved}")
+    return target
+
+
+def safe_extract_zip(zip_file: ZipFile, output_dir: str | Path) -> None:
+    """Validate all zip archive members and extract."""
+    for info in zip_file.infolist():
+        safe_join(output_dir, info.filename)
+    zip_file.extractall(path=output_dir)

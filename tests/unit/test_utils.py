@@ -6,6 +6,7 @@ import os
 import platform
 import subprocess
 import tempfile
+from zipfile import ZipFile
 
 import pytest
 import traitlets
@@ -196,5 +197,76 @@ def test_validate_symlinks(tmp_path, target, allowed):
         utils.validate_symlinks(tmp_path)
     else:
         with pytest.raises(ValueError) as exc_info:
-            utils.validate_symlinks(dest_dir)
+            utils.validate_symlinks(tmp_path)
         assert exc_info.value.args[0].startswith("Illegal symlink: ")
+
+
+@pytest.mark.parametrize(
+    "parts,expected",
+    [
+        (("file.txt",), "file.txt"),
+        (("sub/file.txt",), "sub/file.txt"),
+        (("sub", "nested/file.txt"), "sub/nested/file.txt"),
+        (("", "file.txt"), "file.txt"),
+        (("./file.txt",), "file.txt"),
+        ((".",), ""),
+        (("./",), ""),
+        (("",), ""),
+    ],
+)
+def test_safe_join_valid(tmp_path, parts, expected):
+    result = utils.safe_join(tmp_path, *parts)
+    assert result == tmp_path.resolve() / expected
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        ("../file.txt",),
+        # We shouldn't receive ".." from an external resource even if it's
+        # still within the repo
+        ("sub/../file.txt",),
+        ("sub/../../file.txt",),
+        ("sub", "..", "..", "file.txt"),
+        ("/absolute/file.txt",),
+        ("sub", "/absolute/file.txt"),
+        ("null\x00.txt",),
+    ],
+)
+def test_safe_join_invalid(tmp_path, parts):
+    with pytest.raises(ValueError):
+        utils.safe_join(tmp_path, *parts)
+
+
+def test_safe_extract_zip_valid(tmp_path):
+    zip_path = tmp_path / "valid.zip"
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    with ZipFile(zip_path, "w") as zf:
+        zf.writestr("./", "")
+        zf.writestr("sub/file.txt", "hello")
+    with ZipFile(zip_path, "r") as zf:
+        utils.safe_extract_zip(zf, out_dir)
+    assert (out_dir / "sub" / "file.txt").read_text() == "hello"
+
+
+@pytest.mark.parametrize(
+    "archive_path",
+    [
+        "../invalid.txt",
+        "sub/../../invalid.txt",
+        "/tmp/invalid.txt",
+    ],
+)
+def test_safe_extract_zip_invalid(tmp_path, archive_path):
+    zip_path = tmp_path / "invalid-zip.zip"
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    with ZipFile(zip_path, "w") as zf:
+        zf.writestr("allowed.txt", "hello")
+        zf.writestr(archive_path, "not-allowed")
+    with ZipFile(zip_path, "r") as zf:
+        with pytest.raises(ValueError):
+            utils.safe_extract_zip(zf, out_dir)
+    assert not (out_dir / "allowed.txt").exists()
+    assert not (tmp_path / "invalid.txt").exists()

@@ -9,7 +9,7 @@ from os import path
 import requests
 
 from .. import __version__
-from ..utils import copytree
+from ..utils import copytree, safe_join
 from .base import ContentProvider
 
 
@@ -89,8 +89,9 @@ class Swhid(ContentProvider):
         archive.extractall(path=output_dir, filter="data")
         # the output_dir should have only one subdir named after the dir_hash
         # move its content one level up
-        copytree(path.join(output_dir, dir_hash), output_dir)
-        shutil.rmtree(path.join(output_dir, dir_hash))
+        extracted_dir = safe_join(output_dir, dir_hash)
+        copytree(extracted_dir, output_dir, symlinks=True)
+        shutil.rmtree(extracted_dir)
         yield f"Fetched files: {os.listdir(output_dir)}\n"
 
     def fetch(self, spec, output_dir, yield_output=False):
