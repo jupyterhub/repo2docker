@@ -3,12 +3,20 @@ import logging
 import os
 import shutil
 from os import makedirs, path
+from pathlib import Path
 from zipfile import ZipFile, is_zipfile
 
 from requests import HTTPError, Session
 
 from .. import __version__
-from ..utils import copytree, deep_get, is_doi, normalize_doi
+from ..utils import (
+    copytree,
+    deep_get,
+    is_doi,
+    normalize_doi,
+    safe_extract_zip,
+    safe_join,
+)
 from .base import ContentProvider
 
 
@@ -66,17 +74,20 @@ class DoiProvider(ContentProvider):
         fname = deep_get(file_ref, host["filename"])
         self.log.debug(f"Downloading file {file_url} as {fname}\n")
 
+        dst_fname = safe_join(output_dir, fname)
+        # Need to track whether fname actually includes a directory component
+        sub_dir = (
+            dst_fname.parent if dst_fname.parent != Path(output_dir).resolve() else None
+        )
+
         yield f"Requesting {file_url}\n"
         resp = self._request(file_url, stream=True)
         resp.raise_for_status()
 
-        if path.dirname(fname):
-            sub_dir = path.join(output_dir, path.dirname(fname))
-            if not path.exists(sub_dir):
-                yield f"Creating {sub_dir}\n"
-                makedirs(sub_dir, exist_ok=True)
+        if sub_dir and not sub_dir.exists():
+            yield f"Creating {sub_dir}\n"
+            makedirs(sub_dir, exist_ok=True)
 
-        dst_fname = path.join(output_dir, fname)
         with open(dst_fname, "wb") as dst:
             yield f"Fetching {fname}\n"
             for chunk in resp.iter_content(chunk_size=None):
@@ -84,23 +95,23 @@ class DoiProvider(ContentProvider):
 
         if unzip and is_zipfile(dst_fname):
             yield f"Extracting {fname}\n"
-            zfile = ZipFile(dst_fname)
-            zfile.extractall(path=output_dir)
-            zfile.close()
+            with ZipFile(dst_fname) as zfile:
+                safe_extract_zip(zfile, output_dir)
 
             # delete downloaded file ...
             os.remove(dst_fname)
             # ... and any directories we might have created,
             # in which case sub_dir will be defined
-            if path.dirname(fname):
+            if sub_dir and sub_dir.exists():
                 shutil.rmtree(sub_dir)
 
             new_subdirs = os.listdir(output_dir)
             # if there is only one new subdirectory move its contents
             # to the top level directory
             if len(new_subdirs) == 1:
-                d = new_subdirs[0]
-                copytree(path.join(output_dir, d), output_dir)
-                shutil.rmtree(path.join(output_dir, d))
+                d = path.join(output_dir, new_subdirs[0])
+                if path.isdir(d):
+                    copytree(d, output_dir, symlinks=True)
+                    shutil.rmtree(d)
 
             yield f"Fetched files: {os.listdir(output_dir)}\n"
