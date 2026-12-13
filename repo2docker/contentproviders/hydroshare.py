@@ -1,10 +1,12 @@
 import os
 import shutil
+import tempfile
 import time
 import zipfile
 from datetime import datetime, timedelta, timezone
 from urllib.request import urlretrieve
 
+from ..utils import safe_extract_zip, safe_join
 from .base import ContentProviderException
 from .doi import DoiProvider
 
@@ -43,7 +45,10 @@ class Hydroshare(DoiProvider):
 
         for host in hosts:
             if any([url.startswith(s) for s in host["hostname"]]):
-                self.resource_id = url.strip("/").rsplit("/", maxsplit=1)[1]
+                resource_id = url.strip("/").rsplit("/", maxsplit=1)[1]
+                if not resource_id or resource_id in (".", "..") or "/" in resource_id:
+                    return None
+                self.resource_id = resource_id
                 self.version = self._fetch_version(host)
                 return {
                     "resource": self.resource_id,
@@ -85,16 +90,16 @@ class Hydroshare(DoiProvider):
         # Bag creation seems to need a small time buffer after it says it's ready.
         time.sleep(1)
         filehandle, _ = self._urlretrieve(bag_url)
-        zip_file_object = zipfile.ZipFile(filehandle, "r")
-        yield "Downloaded, unpacking contents.\n"
-        zip_file_object.extractall("temp")
-        # resources store the contents in the data/contents directory, which is all we want to keep
-        contents_dir = os.path.join("temp", self.resource_id, "data", "contents")
-        files = os.listdir(contents_dir)
-        for f in files:
-            shutil.move(os.path.join(contents_dir, f), output_dir)
-        yield "Finished, cleaning up.\n"
-        shutil.rmtree("temp")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with zipfile.ZipFile(filehandle, "r") as zip_file_object:
+                yield "Downloaded, unpacking contents.\n"
+                safe_extract_zip(zip_file_object, temp_dir)
+            # resources store the contents in the data/contents directory, which is all we want to keep
+            contents_dir = safe_join(temp_dir, resource_id, "data", "contents")
+            files = os.listdir(contents_dir)
+            for f in files:
+                shutil.move(safe_join(contents_dir, f), safe_join(output_dir, f))
+            yield "Finished, cleaning up.\n"
 
     @property
     def content_id(self):
