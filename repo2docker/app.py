@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 import entrypoints
 import escapism
 from pythonjsonlogger import jsonlogger
-from traitlets import Any, Bool, Dict, Int, List, Unicode, default, observe
+from traitlets import Any, Bool, Dict, Int, List, TraitError, Unicode, default, observe
 from traitlets.config import Application
 
 from . import __version__, contentproviders
@@ -218,6 +218,12 @@ class Repo2Docker(Application):
         """
         Default user_id to current running user.
         """
+        if not hasattr(os, "geteuid"):
+            raise TraitError(
+                "Cannot determine the user id of the current user on this platform, "
+                "because os.geteuid() is not available here. Pass --user-id to set "
+                "the uid of the user created in the image."
+            )
         return os.geteuid()
 
     user_name = Unicode(
