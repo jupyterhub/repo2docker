@@ -10,7 +10,6 @@ from getpass import getuser
 from unittest import mock
 
 import pytest
-
 from traitlets import TraitError
 
 from repo2docker import Repo2Docker
