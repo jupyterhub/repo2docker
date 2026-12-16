@@ -11,6 +11,8 @@ from unittest import mock
 
 import pytest
 
+from traitlets import TraitError
+
 from repo2docker import Repo2Docker
 from repo2docker.docker import DOCKER_CLI
 
@@ -23,6 +25,30 @@ def test_automatic_username_deduction():
 
         r2d = Repo2Docker()
         assert r2d.user_name == expected
+
+
+def test_user_id_defaults_to_current_user():
+    r2d = Repo2Docker()
+    assert r2d.user_id == os.geteuid()
+
+
+def test_user_id_default_asks_for_user_id_without_geteuid(monkeypatch):
+    """Platforms without os.geteuid, such as Windows, have to be told the uid."""
+    monkeypatch.delattr(os, "geteuid", raising=False)
+
+    r2d = Repo2Docker()
+    with pytest.raises(TraitError) as excinfo:
+        r2d.user_id
+    assert "--user-id" in str(excinfo.value)
+
+
+def test_user_id_can_be_set_without_geteuid(monkeypatch):
+    """Passing a uid has to work on platforms without os.geteuid."""
+    monkeypatch.delattr(os, "geteuid", raising=False)
+
+    r2d = Repo2Docker()
+    r2d.user_id = 1001
+    assert r2d.user_id == 1001
 
 
 @pytest.mark.skipif(DOCKER_CLI == "podman", reason="Podman does NOT support bind mount")
