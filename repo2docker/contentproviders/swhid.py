@@ -9,15 +9,19 @@ from os import path
 import requests
 
 from .. import __version__
-from ..utils import copytree
+from ..utils import copytree, safe_join
 from .base import ContentProvider
+
+# https://docs.softwareheritage.org/devel/swh-model/persistent-identifiers.html#syntax
+SWHID_OBJECT_ID_REGEXP = re.compile(r"^[0-9a-f]{40}$")
+# only parse/check the <identifier_core> of the swhid
+SWHID_REGEXP = re.compile(
+    r"^swh:(?P<version>\d+):(?P<type>ori|cnt|rev|dir|snp|rel):(?P<hash>[0-9a-f]{40})$"
+)
 
 
 def parse_swhid(swhid):
-    swhid_regexp = r"^swh:(?P<version>\d+):(?P<type>ori|cnt|rev|dir|snp|rel):(?P<hash>[0-9a-f]{40})$"
-    # only parse/check the <identifier_core> of the swhid
-    # see https://docs.softwareheritage.org/devel/swh-model/persistent-identifiers.html
-    m = re.match(swhid_regexp, swhid.split(";")[0])
+    m = SWHID_REGEXP.match(swhid.split(";")[0])
     if m:
         return m.groupdict()
 
@@ -71,6 +75,8 @@ class Swhid(ContentProvider):
             return {"swhid": swhid, "swhid_obj": swhid_dict}
 
     def fetch_directory(self, dir_hash, output_dir):
+        if not SWHID_OBJECT_ID_REGEXP.match(dir_hash):
+            raise ValueError(f"Invalid SWHID directory hash: {dir_hash}")
         url = f"{self.base_url}/vault/directory/{dir_hash}/"
         yield f"Fetching directory {dir_hash} from {url}\n"
         resp = self._request(url, "POST")
@@ -89,8 +95,9 @@ class Swhid(ContentProvider):
         archive.extractall(path=output_dir, filter="data")
         # the output_dir should have only one subdir named after the dir_hash
         # move its content one level up
-        copytree(path.join(output_dir, dir_hash), output_dir)
-        shutil.rmtree(path.join(output_dir, dir_hash))
+        extracted_dir = safe_join(output_dir, dir_hash)
+        copytree(extracted_dir, output_dir, symlinks=True)
+        shutil.rmtree(extracted_dir)
         yield f"Fetched files: {os.listdir(output_dir)}\n"
 
     def fetch(self, spec, output_dir, yield_output=False):
@@ -105,6 +112,8 @@ class Swhid(ContentProvider):
             resp = self._request(url)
             assert resp.ok, (resp.content, self.session.headers)
             directory = resp.json()["directory"]
+            if not SWHID_OBJECT_ID_REGEXP.match(directory):
+                raise ValueError(f"Invalid SWHID directory hash: {directory}")
             self.swhid = f"swh:1:dir:{directory}"
             yield from self.fetch_directory(directory, output_dir)
         elif swhid_obj["type"] == "dir":

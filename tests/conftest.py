@@ -119,13 +119,15 @@ def base_image():
     return "buildpack-deps:jammy"
 
 
-def _add_content_to_git(repo_dir):
-    """Add content to file 'test' in git repository and commit."""
-    # use append mode so this can be called multiple times
-    with open(os.path.join(repo_dir, "test"), "a") as f:
-        f.write("Hello")
+def _add_content_to_git(repo_dir, filename="test", content="Hello"):
+    """Add <content> to <filename> in git repository and commit."""
+    dest = os.path.join(repo_dir, filename)
 
-    subprocess.check_call(["git", "add", "test"], cwd=repo_dir)
+    # use append mode so this can be called multiple times
+    with open(dest, "a") as f:
+        f.write(content)
+
+    subprocess.check_call(["git", "add", dest], cwd=repo_dir)
     subprocess.check_call(["git", "commit", "-m", "Test commit"], cwd=repo_dir)
 
 
@@ -208,6 +210,23 @@ def repo_with_submodule():
 
         sha1_a = _get_sha1(git_a_dir)
         yield git_a_dir, sha1_a, submod_sha1_b
+
+
+@pytest.fixture()
+def repo_with_invalid_submodule(git_repo):
+    """Create a git repository with invalid submodule config"""
+    gitmodules = """
+[submodule "valid/module"]
+    path = valid/module
+    url = https://github.com/binderhub-ci-repos/requirements
+[submodule "invalid/module"]
+    path = invalid/module
+    url = file:///tmp/test.git
+"""
+    _add_content_to_git(git_repo, ".gitmodules", gitmodules)
+    sha1 = _get_sha1(git_repo)
+
+    yield git_repo, sha1
 
 
 class Repo2DockerTest(pytest.Function):

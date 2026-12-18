@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlparse
 
 import requests
 
-from ..utils import copytree, deep_get, is_doi
+from ..utils import copytree, deep_get, is_doi, safe_join
 from .doi import DoiProvider
 
 
@@ -203,7 +203,9 @@ class Dataverse(DoiProvider):
                 # replace preservation format filename (foo.tab) with original filename (foo.dta)
                 filename = original_filename
 
-            filename_with_path = os.path.join(fobj.get("directoryLabel", ""), filename)
+            directory_label = fobj.get("directoryLabel", "")
+            safe_join(output_dir, directory_label, filename)
+            filename_with_path = os.path.join(directory_label, filename)
 
             file_ref = {"download": file_url, "filename": filename_with_path}
             fetch_map = {key: key for key in file_ref.keys()}
@@ -213,10 +215,12 @@ class Dataverse(DoiProvider):
         new_subdirs = os.listdir(output_dir)
         # if there is only one new subdirectory move its contents
         # to the top level directory
-        if len(new_subdirs) == 1 and os.path.isdir(new_subdirs[0]):
-            d = new_subdirs[0]
-            copytree(os.path.join(output_dir, d), output_dir)
-            shutil.rmtree(os.path.join(output_dir, d))
+        if len(new_subdirs) == 1 and os.path.isdir(
+            os.path.join(output_dir, new_subdirs[0])
+        ):
+            d = os.path.join(output_dir, new_subdirs[0])
+            copytree(d, output_dir, symlinks=True)
+            shutil.rmtree(d)
 
     @property
     def content_id(self):

@@ -1,4 +1,9 @@
+import os
+import re
 import subprocess
+from configparser import ConfigParser
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from ..utils import R2dState, check_ref, execute_cmd
 from .base import ContentProvider, ContentProviderException
@@ -62,11 +67,16 @@ class Git(ContentProvider):
                 ["git", "reset", "--hard", hash], cwd=output_dir, capture=yield_output
             )
 
+        self.validate_gitmodules(output_dir)
+
         # ensure that git submodules are initialised and updated
+        submodule_env = os.environ.copy()
+        submodule_env.setdefault("GIT_ALLOW_PROTOCOL", "http:https")
         yield from execute_cmd(
             ["git", "submodule", "update", "--init", "--recursive"],
             cwd=output_dir,
             capture=yield_output,
+            env=submodule_env,
         )
 
         cmd = ["git", "rev-parse", "HEAD"]
@@ -79,3 +89,35 @@ class Git(ContentProvider):
         Uses the first seven characters of the git commit ID of the repository.
         """
         return self._sha1[:7]
+
+    def validate_gitmodules(self, repo_dir: str | Path) -> None:
+        """Check the content of a gitmodules file"""
+
+        gitmodules = Path(repo_dir) / ".gitmodules"
+
+        if gitmodules.is_symlink():
+            raise ValueError(".gitmodules must not be a symlink")
+        if not gitmodules.exists():
+            return
+
+        # ConfigParser should error on duplicates
+        cfg = ConfigParser(strict=True)
+        cfg.read(gitmodules)
+
+        for section in cfg:
+            if section == "DEFAULT":
+                continue
+            if not re.match(r"submodule\s+", section):
+                raise ValueError(f"Unexpected gitmodules section: {section}")
+
+            # Should we validate path too, or rely on Git to validate it?
+            # local_path = Path(cfg[section]["path"])
+
+            url = cfg[section]["url"]
+            # https://git-scm.com/docs/git.html#Documentation/git.txt-GITALLOWPROTOCOL
+            git_allowed_protocols = os.getenv("GIT_ALLOW_PROTOCOL", "http:https").split(
+                ":"
+            )
+            urlparts = urlsplit(url)
+            if urlparts.scheme not in git_allowed_protocols:
+                raise ValueError(f"Git protocol {urlparts.scheme} not allowed")
