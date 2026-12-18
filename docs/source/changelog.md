@@ -14,6 +14,7 @@ BinderHub administrators should update their deployments to use the image
 
 ### Bugs fixed
 
+- Pass filter=data when extracting files from SWHID tar archive [#1591⁠](https://github.com/jupyterhub/repo2docker/pull/1591) ([@manics](https://github.com/manics)
 - Listen on all ipv4 and ipv6 interfaces [#1581](https://github.com/jupyterhub/repo2docker/pull/1581) ([@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
 - RStudio 2026.09.0-174 [#1571](https://github.com/jupyterhub/repo2docker/pull/1571) ([@manics](https://github.com/manics), [@rgaiacs](https://github.com/rgaiacs))
 - Use "docker push" instead of "docker build --push" [#1539](https://github.com/jupyterhub/repo2docker/pull/1539) ([@rgaiacs](https://github.com/rgaiacs), [@dylex](https://github.com/dylex), [@minrk](https://github.com/minrk))
@@ -21,6 +22,7 @@ BinderHub administrators should update their deployments to use the image
 
 ### Maintenance and upkeep improvements
 
+- Update to Alpine 3.25, Python 3.14 [#1589](https://github.com/jupyterhub/repo2docker/pull/1589) ([@manics](https://github.com/manics))
 - Fix freeze.py script, and refreeze [#1587](https://github.com/jupyterhub/repo2docker/pull/1587) ([@manics](https://github.com/manics))
 - docs: fix spelling mistake in export_environment howto [#1584](https://github.com/jupyterhub/repo2docker/pull/1584) ([@Rohit-Singh-01](https://github.com/Rohit-Singh-01), [@rgaiacs](https://github.com/rgaiacs))
 - refreezing the conda python environments mostly to update compromised certificates [#1580](https://github.com/jupyterhub/repo2docker/pull/1580) ([@shaneknapp](https://github.com/shaneknapp), [@manics](https://github.com/manics), [@minrk](https://github.com/minrk))
