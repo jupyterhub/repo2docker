@@ -45,7 +45,7 @@ def test_local_dir_image_name(repo_with_content):
     app.start()
 
     assert app.output_image_spec.startswith(
-        "r2d" + escapism.escape(upstream, escape_char="-").lower()
+        "localhost/r2d" + escapism.escape(upstream, escape_char="-").lower()
     )
 
 

@@ -538,9 +538,13 @@ class Repo2Docker(Application):
                 image_spec += picked_content_provider.content_id
             else:
                 image_spec += str(int(time.time()))
-            self.output_image_spec = escapism.escape(
-                image_spec, escape_char="-"
-            ).lower()
+            # Prefix the generated name with localhost/ so it is a fully
+            # qualified image name: Podman treats an unqualified name as a
+            # short name to resolve against registries, while a generated
+            # name is a local image, which is what localhost/ marks.
+            self.output_image_spec = (
+                "localhost/" + escapism.escape(image_spec, escape_char="-").lower()
+            )
 
     def json_excepthook(self, etype, evalue, traceback):
         """Called on an uncaught exception when using json logging
