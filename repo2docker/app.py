@@ -37,7 +37,14 @@ from .buildpacks import (
     RBuildPack,
 )
 from .engine import BuildError, ContainerEngineException, ImageLoadError
-from .utils import ByteSpecification, R2dState, chdir, get_free_port, get_platform
+from .utils import (
+    ByteSpecification,
+    R2dState,
+    chdir,
+    get_free_port,
+    get_platform,
+    validate_symlinks,
+)
 
 
 class Repo2Docker(Application):
@@ -518,6 +525,8 @@ class Repo2Docker(Application):
         ):
             self.log.info(log_line, extra=dict(phase=R2dState.FETCHING))
 
+        validate_symlinks(checkout_path)
+
         if not self.output_image_spec:
             image_spec = "r2d" + self.repo
             # if we are building from a subdirectory include that in the
@@ -529,7 +538,11 @@ class Repo2Docker(Application):
                 image_spec += picked_content_provider.content_id
             else:
                 image_spec += str(int(time.time()))
-            self.output_image_spec = escapism.escape(
+            # Prefix the generated name with localhost/ so it is a fully
+            # qualified image name: Podman treats an unqualified name as a
+            # short name to resolve against registries, while a generated
+            # name is a local image, which is what localhost/ marks.
+            self.output_image_spec = "localhost/" + escapism.escape(
                 image_spec, escape_char="-"
             ).lower()
 
